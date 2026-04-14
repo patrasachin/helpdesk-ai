@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Student Registry{% endblock %}
+{% block page_title %}Student Registry{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Add Student -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-plus me-2"></i>Add Student to Registry</div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin.add_student') }}">
+          <div class="mb-3">
+            <label class="form-label">Student ID</label>
+            <input type="text" name="student_id" class="form-control"
+                   placeholder="e.g. STU006" required
+                   style="font-family:'JetBrains Mono',monospace; text-transform:uppercase;">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Student's full name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Branch / Department</label>
+            <input type="text" name="branch" class="form-control" placeholder="e.g. CSE, ECE, ME">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Room Number</label>
+            <input type="text" name="room_number" class="form-control" placeholder="e.g. A-101">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-lg me-1"></i> Add Student
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registry Table -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people me-2"></i>Verified Student Registry ({{ records|length }})</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>Room</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in records %}
+              <tr>
+                <td><span class="ticket-number">{{ r.student_id }}</span></td>
+                <td>{{ r.name }}</td>
+                <td style="color:#94a3b8;">{{ r.branch or '—' }}</td>
+                <td style="color:#94a3b8;">{{ r.room_number or '—' }}</td>
+                <td>
+                  {% if r.is_registered %}
+                  <span class="ticket-badge" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);">
+                    Registered
+                  </span>
+                  {% else %}
+                  <span class="ticket-badge" style="background:rgba(100,116,139,0.15);color:#94a3b8;border:1px solid rgba(100,116,139,0.3);">
+                    Not Registered
+                  </span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if not r.is_registered %}
+                  <form method="POST" action="{{ url_for('admin.delete_student', record_id=r.id) }}"
+                        onsubmit="return confirm('Delete this student record?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

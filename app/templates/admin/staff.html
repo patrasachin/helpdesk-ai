@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Staff Management{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Add Staff -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-person-plus-fill me-2" style="color:#818cf8;"></i>Add New Staff Member
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('admin.add_staff') }}">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Staff member's full name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="staff@college.edu" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Department</label>
+            <select name="department_id" class="form-select" required>
+              <option value="" disabled selected>Select department...</option>
+              {% for dept in departments %}
+              <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.category }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Employee ID <span style="color:#64748b;font-size:.78rem;">(optional)</span></label>
+            <input type="text" name="employee_id" class="form-control"
+                   placeholder="e.g. EMP007"
+                   style="font-family:'JetBrains Mono',monospace;">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div style="position:relative;">
+              <input type="password" name="password" id="addPasswordInput" class="form-control"
+                     placeholder="Set login password" required minlength="6">
+              <button type="button" onclick="togglePwd('addPasswordInput', this)"
+                      style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div style="font-size:.74rem;color:#64748b;margin-top:4px;">Minimum 6 characters</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-lg me-1"></i> Add Staff Member
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Table -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people-fill me-2" style="color:#818cf8;"></i>All Staff Members ({{ staff_list|length }})</span>
+      </div>
+      <div class="card-body p-0">
+        {% if staff_list %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Employee ID</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in staff_list %}
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0;">
+                      {{ s.name[0]|upper }}
+                    </div>
+                    <span style="font-weight:500;color:#e2e8f0;">{{ s.name }}</span>
+                  </div>
+                </td>
+                <td style="color:#94a3b8;font-size:.85rem;">{{ s.email }}</td>
+                <td style="color:#94a3b8;font-size:.85rem;">{{ s.dept_name or '—' }}</td>
+                <td>
+                  <span class="ticket-number" style="color:#94a3b8;">{{ s.employee_id or '—' }}</span>
+                </td>
+                <td>
+                  {% set cat = s.dept_category or 'General' %}
+                  {% if cat == 'Technical' %}
+                    <span class="ticket-badge" style="background:rgba(79,70,229,.15);color:#818cf8;border:1px solid rgba(79,70,229,.3);">Technical</span>
+                  {% elif cat == 'Hostel' %}
+                    <span class="ticket-badge" style="background:rgba(14,165,233,.15);color:#38bdf8;border:1px solid rgba(14,165,233,.3);">Hostel</span>
+                  {% elif cat == 'Academic' %}
+                    <span class="ticket-badge" style="background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);">Academic</span>
+                  {% elif cat == 'Library' %}
+                    <span class="ticket-badge" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);">Library</span>
+                  {% else %}
+                    <span class="ticket-badge" style="background:rgba(100,116,139,.15);color:#94a3b8;border:1px solid rgba(100,116,139,.3);">{{ cat }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.is_active %}
+                  <span class="ticket-badge" style="background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);">Active</span>
+                  {% else %}
+                  <span class="ticket-badge" style="background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <!-- Reset Password -->
+                    <button class="btn btn-sm btn-outline-secondary"
+                            onclick="openResetModal({{ s.user_id }}, '{{ s.name }}')"
+                            title="Reset Password">
+                      <i class="bi bi-key-fill"></i>
+                    </button>
+                    <!-- Toggle Active -->
+                    <form method="POST" action="{{ url_for('admin.toggle_staff', user_id=s.user_id) }}" style="display:inline;">
+                      {% if s.is_active %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Deactivate"
+                              onclick="return confirm('Deactivate {{ s.name }}?')">
+                        <i class="bi bi-person-dash-fill"></i>
+                      </button>
+                      {% else %}
+                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Reactivate">
+                        <i class="bi bi-person-check-fill"></i>
+                      </button>
+                      {% endif %}
+                    </form>
+                    <!-- Delete -->
+                    <form method="POST" action="{{ url_for('admin.delete_staff', user_id=s.user_id) }}" style="display:inline;">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Staff"
+                              onclick="return confirm('Permanently delete {{ s.name }}? This cannot be undone.')">
+                        <i class="bi bi-trash-fill"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5" style="color:#64748b;">
+          <i class="bi bi-people" style="font-size:2.5rem;opacity:.3;display:block;margin-bottom:12px;"></i>
+          No staff members yet. Add one using the form.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Department summary -->
+    <div class="row g-3 mt-1">
+      {% set categories = [
+        ('Technical', '#818cf8', 'rgba(79,70,229,.15)', 'bi-laptop-fill'),
+        ('Hostel', '#38bdf8', 'rgba(14,165,233,.15)', 'bi-house-fill'),
+        ('Academic', '#34d399', 'rgba(16,185,129,.15)', 'bi-book-fill'),
+        ('Library', '#fbbf24', 'rgba(245,158,11,.15)', 'bi-journals')
+      ] %}
+      {% for cat_name, color, bg, icon in categories %}
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="border-top:3px solid {{ color }};">
+          <div class="stat-value" style="font-size:1.6rem;color:{{ color }};">
+            {{ staff_list | selectattr('dept_category','equalto',cat_name) | list | length }}
+          </div>
+          <div class="stat-label">{{ cat_name }}</div>
+          <i class="bi {{ icon }} stat-icon" style="color:{{ color }};opacity:.15;"></i>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+    <div class="modal-content" style="background:#1e293b;border:1px solid #334155;border-radius:16px;">
+      <div class="modal-header" style="border-color:#334155;">
+        <h6 class="modal-title" style="color:#e2e8f0;">
+          <i class="bi bi-key-fill me-2" style="color:#818cf8;"></i>Reset Password
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin.reset_staff_password') }}">
+        <div class="modal-body p-4">
+          <p style="color:#94a3b8;font-size:.88rem;margin-bottom:16px;">
+            Setting new password for: <strong id="resetModalName" style="color:#e2e8f0;"></strong>
+          </p>
+          <input type="hidden" name="user_id" id="resetModalUserId">
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <div style="position:relative;">
+              <input type="password" name="new_password" id="resetPasswordInput"
+                     class="form-control" placeholder="Enter new password" required minlength="6">
+              <button type="button" onclick="togglePwd('resetPasswordInput', this)"
+                      style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-1">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control"
+                   placeholder="Repeat new password" required minlength="6">
+          </div>
+        </div>
+        <div class="modal-footer" style="border-color:#334155;">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openResetModal(userId, name) {
+  document.getElementById('resetModalUserId').value = userId;
+  document.getElementById('resetModalName').textContent = name;
+  new bootstrap.Modal(document.getElementById('resetPasswordModal')).show();
+}
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isPassword = input.type === 'password';
+  input.type = isPassword ? 'text' : 'password';
+  btn.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block page_title %}My Assigned Tickets{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card blue"><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Assigned</div><i class="bi bi-ticket stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card cyan"><div class="stat-value">{{ stats.open }}</div><div class="stat-label">Open</div><i class="bi bi-circle stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card yellow"><div class="stat-value">{{ stats.in_progress }}</div><div class="stat-label">In Progress</div><i class="bi bi-arrow-repeat stat-icon"></i></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card red"><div class="stat-value">{{ stats.high_priority }}</div><div class="stat-label">High Priority</div><i class="bi bi-exclamation-triangle stat-icon"></i></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-list-task me-2"></i>Ticket Queue</div>
+  <div class="card-body p-0">
+    {% if tickets %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Ticket #</th>
+            <th>Title</th>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+          <tr>
+            <td><span class="ticket-number text-muted">{{ ticket.ticket_number }}</span></td>
+            <td>{{ ticket.title[:45] }}{% if ticket.title|length > 45 %}…{% endif %}</td>
+            <td style="color:#94a3b8; font-size:0.82rem;">{{ ticket.student_name }} </td>
+            <td style="color:#94a3b8; font-size:0.82rem;">{{ ticket.category }}</td>
+            <td><span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span></td>
+            <td><span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span></td>
+            <td style="color:#64748b; font-size:0.82rem;">{{ ticket.created_at.strftime('%d %b') }}</td>
+            <td><a href="{{ url_for('staff.view_ticket', ticket_id=ticket.id) }}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-check-circle" style="font-size:3rem; color:#334155;"></i>
+      <p class="mt-3" style="color:#64748b;">No tickets assigned to you.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

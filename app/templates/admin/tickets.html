@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}All Tickets{% endblock %}
+{% block page_title %}All Tickets{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body p-3">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Search</label>
+        <input type="text" name="search" class="form-control" placeholder="Title or ticket #"
+               value="{{ filters.search }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          {% for s in ['Open','In Progress','Resolved','Closed'] %}
+          <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select name="priority" class="form-select">
+          <option value="">All</option>
+          {% for p in ['High','Normal','Low'] %}
+          <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+        <a href="{{ url_for('admin.tickets') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-ticket me-2"></i>{{ tickets|length }} ticket(s)</span>
+  </div>
+  <div class="card-body p-0">
+    {% if tickets %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Ticket #</th>
+            <th>Title</th>
+            <th>Student</th>
+            <th>Assigned To</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td><span class="ticket-number text-muted">{{ t.ticket_number }}</span></td>
+            <td>{{ t.title[:38] }}{% if t.title|length > 38 %}…{% endif %}</td>
+            <td style="color:#94a3b8; font-size:0.82rem;">{{ t.student_name }}</td>
+            <td style="color:#94a3b8; font-size:0.82rem;">
+              {{ t.assignee.user.name if t.assignee else '—' }}
+            </td>
+            <td style="color:#94a3b8; font-size:0.82rem;">{{ t.category }}</td>
+            <td><span class="ticket-badge priority-{{ t.priority }}">{{ t.priority }}</span></td>
+            <td><span class="ticket-badge status-{{ t.status|replace(' ','-') }}">{{ t.status }}</span></td>
+            <td style="color:#64748b; font-size:0.82rem;">{{ t.created_at.strftime('%d %b') }}</td>
+            <td><a href="{{ url_for('admin.view_ticket', ticket_id=t.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5" style="color:#64748b;">
+      <i class="bi bi-search" style="font-size:2.5rem;"></i>
+      <p class="mt-2">No tickets match your filters.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

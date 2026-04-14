@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}Manage Ticket{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Ticket details -->
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span class="ticket-number">{{ ticket.ticket_number }}</span>
+        <div class="d-flex gap-2">
+          <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+          <span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-2">{{ ticket.title }}</h5>
+        <p style="color:#94a3b8; font-size:0.8rem; margin-bottom:16px;">
+          Submitted by <strong style="color:#e2e8f0;">{{ ticket.student_name }}</strong>
+          on {{ ticket.created_at.strftime('%d %b %Y at %H:%M') }}
+        </p>
+        <p style="color:#cbd5e1; line-height:1.7;">{{ ticket.description }}</p>
+
+        {% if ticket.ai_suggestion %}
+        <div class="ai-panel mt-3">
+          <div class="ai-label"><i class="bi bi-stars"></i> AI Suggestion (shown to student)</div>
+          <p style="font-size:0.85rem; margin:0; color:#e2e8f0;">{{ ticket.ai_suggestion }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Update status -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-arrow-repeat me-2"></i>Update Ticket</div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('staff.update_ticket', ticket_id=ticket.id) }}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Update Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['Open', 'In Progress', 'Resolved', 'Closed'] %}
+                <option value="{{ s }}" {% if ticket.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="internal" id="internalCheck">
+                <label class="form-check-label" for="internalCheck" style="font-size:0.85rem; color:#94a3b8;">
+                  Internal note (hidden from student)
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Note / Response</label>
+            <textarea name="note" class="form-control" rows="3"
+                      placeholder="Add a response or internal note..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2 me-1"></i> Update Ticket
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-chat me-2"></i>Comment History</div>
+      <div class="card-body p-4">
+        {% if comments %}
+          {% for c in comments %}
+          <div class="comment-item {% if c.is_internal %}internal{% endif %}">
+            <div class="d-flex justify-content-between mb-1">
+              <strong style="font-size:0.85rem;">
+                {{ c.author_name }}
+                <span style="color:#94a3b8; font-weight:400;">({{ c.author_role }})</span>
+                {% if c.is_internal %}
+                <span class="ticket-badge" style="background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);">Internal</span>
+                {% endif %}
+              </strong>
+              <small style="color:#64748b;">{{ c.created_at.strftime('%d %b %Y, %H:%M') }}</small>
+            </div>
+            <p style="margin:0; font-size:0.87rem; color:#cbd5e1;">{{ c.content }}</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:#64748b; font-size:0.87rem;">No comments yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle me-2"></i>Ticket Info</div>
+      <div class="card-body p-3">
+        <div class="mb-3"><div class="form-label">Category</div><span>{{ ticket.category }}</span></div>
+        <div class="mb-3"><div class="form-label">Department</div><span>{{ ticket.dept_name if ticket.department else '—' }}</span></div>
+        <div class="mb-3"><div class="form-label">Priority</div>
+          <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+        </div>
+        <div class="mb-3"><div class="form-label">Submitted</div><span style="color:#94a3b8; font-size:0.85rem;">{{ ticket.created_at.strftime('%d %b %Y') }}</span></div>
+      </div>
+    </div>
+    <div class="mt-3">
+      <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-primary w-100">
+        <i class="bi bi-arrow-left me-1"></i> Back to Queue
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

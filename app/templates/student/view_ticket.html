@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}Ticket Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span class="ticket-number">{{ ticket.ticket_number }}</span>
+        <div class="d-flex gap-2">
+          <span class="ticket-badge priority-{{ ticket.priority }}">{{ ticket.priority }}</span>
+          <span class="ticket-badge status-{{ ticket.status|replace(' ','-') }}">{{ ticket.status }}</span>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">{{ ticket.title }}</h5>
+        <p style="color:#cbd5e1; line-height:1.7;">{{ ticket.description }}</p>
+
+        {% if ticket.ai_suggestion %}
+        <div class="ai-panel mt-3">
+          <div class="ai-label"><i class="bi bi-stars"></i> AI Suggestion</div>
+          <p style="font-size:0.88rem; margin:0; color:#e2e8f0;">{{ ticket.ai_suggestion }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-chat me-2"></i>Replies ({{ comments|length }})</div>
+      <div class="card-body p-4">
+        {% if comments %}
+          {% for c in comments %}
+          <div class="comment-item">
+            <div class="d-flex justify-content-between mb-2">
+              <strong style="font-size:0.88rem;">{{ c.author_name }}</strong>
+              <small style="color:#64748b;">{{ c.created_at.strftime('%d %b %Y, %H:%M') }}</small>
+            </div>
+            <p style="margin:0; font-size:0.88rem; color:#cbd5e1;">{{ c.content }}</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:#64748b; font-size:0.88rem;">No replies yet.</p>
+        {% endif %}
+
+        {% if ticket.status not in ['Resolved', 'Closed'] %}
+        <form method="POST" action="{{ url_for('student.add_comment', ticket_id=ticket.id) }}" class="mt-3">
+          <textarea name="content" class="form-control mb-2" rows="3"
+                    placeholder="Add a reply or additional info..." required></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-send me-1"></i> Send Reply
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Info sidebar -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle me-2"></i>Ticket Info</div>
+      <div class="card-body p-3">
+        <div class="mb-3">
+          <div class="form-label">Category</div>
+          <span style="color:#e2e8f0;">{{ ticket.category }}</span>
+        </div>
+        <div class="mb-3">
+          <div class="form-label">Department</div>
+          <span style="color:#e2e8f0;">{{ ticket.department.name if ticket.department else 'Unassigned' }}</span>
+        </div>
+        <div class="mb-3">
+          <div class="form-label">Assigned To</div>
+          <span style="color:#e2e8f0;">{{ ticket.assignee.user.name if ticket.assignee else 'Pending' }}</span>
+        </div>
+        <div class="mb-3">
+          <div class="form-label">Submitted</div>
+          <span style="color:#e2e8f0;">{{ ticket.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+        </div>
+        {% if ticket.resolved_at %}
+        <div class="mb-3">
+          <div class="form-label">Resolved</div>
+          <span style="color:#34d399;">{{ ticket.resolved_at.strftime('%d %b %Y') }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="mt-3">
+      <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-primary w-100">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

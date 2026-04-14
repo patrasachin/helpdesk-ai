@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpDesk AI — Student Support System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme Variables ── */
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #0ea5e9;
+      --accent: #f59e0b;
+      --success-c: #10b981;
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card2: #162032;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --nav-bg: rgba(15,23,42,0.88);
+      --stats-bg: #1e293b;
+      --footer-bg: transparent;
+      --toggle-bg: #334155;
+      --toggle-icon: "☀️";
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card2: #e9eff8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --nav-bg: rgba(241,245,249,0.92);
+      --stats-bg: #e2e8f0;
+      --footer-bg: transparent;
+      --toggle-bg: #c7d2fe;
+      --toggle-icon: "🌙";
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background .3s, color .3s;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      transition: background .3s;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-brand {
+      font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-brand i { -webkit-text-fill-color: #818cf8; }
+    .nav-right {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-nav {
+      padding: 8px 20px; border-radius: 8px; font-size: .88rem; font-weight: 600;
+      text-decoration: none; transition: all .2s; border: none; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-nav-outline {
+      border: 1px solid var(--border); color: var(--text-muted);
+      background: transparent;
+    }
+    .btn-nav-outline:hover { border-color: var(--primary-light); color: var(--primary-light); }
+    .btn-nav-primary {
+      background: var(--primary); color: #fff; border: 1px solid var(--primary);
+    }
+    .btn-nav-primary:hover { background: #4338ca; }
+
+    /* ── Theme Toggle Button ── */
+    .theme-toggle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--toggle-bg);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.1rem;
+      transition: all .25s; flex-shrink: 0;
+    }
+    .theme-toggle:hover {
+      transform: rotate(20deg) scale(1.1);
+      box-shadow: 0 4px 16px rgba(79,70,229,.25);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+    }
+    .hero-glow {
+      position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+      width: min(700px, 100%); height: 500px;
+      background: radial-gradient(ellipse at center, rgba(79,70,229,.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(79,70,229,.12); border: 1px solid rgba(79,70,229,.35);
+      color: var(--primary-light); font-size: .8rem; font-weight: 600;
+      padding: 6px 16px; border-radius: 999px;
+      margin-bottom: 28px; letter-spacing: .05em;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 4.2rem); font-weight: 800; line-height: 1.15;
+      max-width: 820px;
+      margin-bottom: 22px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #818cf8 0%, #38bdf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.05rem; color: var(--text-muted); max-width: 580px;
+      line-height: 1.75; margin-bottom: 44px;
+    }
+
+    /* Login portal cards */
+    .portal-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; max-width: 760px; width: 100%; margin: 0 auto;
+    }
+    .portal-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px 20px;
+      text-decoration: none; color: var(--text);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 12px; transition: all .25s; position: relative; overflow: hidden;
+    }
+    .portal-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .portal-card.student::before { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+    .portal-card.staff::before   { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .portal-card.admin::before   { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .portal-card:hover { transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,.2); }
+    .portal-card.student:hover { border-color: rgba(79,70,229,.4); }
+    .portal-card.staff:hover   { border-color: rgba(14,165,233,.4); }
+    .portal-card.admin:hover   { border-color: rgba(245,158,11,.4); }
+    .portal-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .portal-card.student .portal-icon { background: rgba(79,70,229,.15); color: #818cf8; }
+    .portal-card.staff .portal-icon   { background: rgba(14,165,233,.15); color: #38bdf8; }
+    .portal-card.admin .portal-icon   { background: rgba(245,158,11,.15); color: #fbbf24; }
+    .portal-label { font-weight: 700; font-size: 1.05rem; }
+    .portal-sub   { font-size: .8rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
+    .portal-arrow { font-size: .85rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── Features ── */
+    .section { padding: 80px 24px; }
+    .section-title {
+      text-align: center; font-size: clamp(1.5rem, 3.5vw, 2.4rem); font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .section-title span {
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-sub { text-align: center; color: var(--text-muted); font-size: .98rem; margin-bottom: 56px; }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px 24px;
+      transition: background .3s, border-color .3s;
+    }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 16px;
+    }
+    .feature-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .feature-card p  { font-size: .88rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── How It Works ── */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px; max-width: 1000px; margin: 0 auto; position: relative;
+    }
+    .step-card { text-align: center; }
+    .step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem; margin: 0 auto 16px; color: #fff;
+    }
+    .step-card h5 { font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .step-card p  { font-size: .88rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── Stats Banner ── */
+    .stats-banner {
+      background: var(--stats-bg); border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px;
+      transition: background .3s;
+    }
+    .stats-inner {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px; max-width: 900px; margin: 0 auto; text-align: center;
+    }
+    .stat-item h3 {
+      font-size: 2.2rem; font-weight: 800;
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-item p { font-size: .85rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center; padding: 80px 24px;
+    }
+    .cta-section h2 { font-size: clamp(1.6rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 16px; color: var(--text); }
+    .cta-section p  { color: var(--text-muted); max-width: 500px; margin: 0 auto 36px; }
+    .btn-glow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--primary), #6d28d9);
+      color: #fff; border: none; border-radius: 10px;
+      padding: 14px 32px; font-size: 1rem; font-weight: 700;
+      text-decoration: none; transition: all .25s;
+      box-shadow: 0 0 30px rgba(79,70,229,.4);
+    }
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(79,70,229,.6); color: #fff; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+      color: var(--text-muted); font-size: .85rem;
+    }
+    footer .brand {
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--primary-light); }
+
+    /* ── Departments section ── */
+    .dept-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .dept-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px 16px; text-align: center;
+      transition: background .3s;
+    }
+    .dept-card .dept-label { font-weight: 700; margin-top: 12px; color: var(--text); }
+    .dept-card .dept-sub { font-size: .82rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── How It Works section bg ── */
+    .hiw-section {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background .3s;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .portal-grid { grid-template-columns: 1fr 1fr; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; text-align: center; }
+      footer div:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    }
+
+    @media (max-width: 500px) {
+      nav { padding: 10px 16px; }
+      .nav-brand { font-size: 1.1rem; }
+      .btn-nav { padding: 6px 14px; font-size: .82rem; }
+      .portal-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: 1fr; }
+      .hero { padding: 100px 16px 60px; }
+      .section { padding: 56px 16px; }
+      .stats-banner { padding: 36px 16px; }
+      .cta-section { padding: 60px 16px; }
+      footer { padding: 24px 16px; }
+    }
+
+    @media (max-width: 360px) {
+      .hero h1 { font-size: 1.8rem; }
+      .portal-card { padding: 20px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-brand">
+    <i class="bi bi-cpu-fill"></i> HelpDesk AI
+  </div>
+  <div class="nav-right">
+    <!-- Dark / Light Mode Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle Dark/Light Mode">
+      🌙
+    </button>
+    <a href="{{ url_for('auth.login', role='student') }}" class="btn-nav btn-nav-outline">Sign In</a>
+    <a href="{{ url_for('auth.register') }}" class="btn-nav btn-nav-primary">Register</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">
+    <i class="bi bi-stars"></i> AI-Powered College Support System
+  </div>
+  <h1>Resolve Campus Issues <span>Faster with AI</span></h1>
+  <p>
+    HelpDesk AI is an intelligent ticketing platform for students, staff, and administrators —
+    connecting every campus concern to the right team instantly.
+  </p>
+
+  <!-- 3 Login Portals -->
+  <div class="portal-grid">
+    <a href="{{ url_for('auth.login', role='student') }}" class="portal-card student">
+      <div class="portal-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <div class="portal-label">Student</div>
+      <div class="portal-sub">Raise tickets, track your issues, and chat with AI support</div>
+      <div class="portal-arrow"><i class="bi bi-arrow-right-short"></i> Student Login</div>
+    </a>
+    <a href="{{ url_for('auth.login', role='staff') }}" class="portal-card staff">
+      <div class="portal-icon"><i class="bi bi-person-badge-fill"></i></div>
+      <div class="portal-label">Staff</div>
+      <div class="portal-sub">Manage assigned tickets and update resolution status</div>
+      <div class="portal-arrow"><i class="bi bi-arrow-right-short"></i> Staff Login</div>
+    </a>
+    <a href="{{ url_for('auth.login', role='admin') }}" class="portal-card admin">
+      <div class="portal-icon"><i class="bi bi-shield-fill-check"></i></div>
+      <div class="portal-label">Admin</div>
+      <div class="portal-sub">Full system control — users, staff, tickets &amp; analytics</div>
+      <div class="portal-arrow"><i class="bi bi-arrow-right-short"></i> Admin Login</div>
+    </a>
+  </div>
+</section>
+
+<!-- Stats Banner -->
+<div class="stats-banner">
+  <div class="stats-inner">
+    <div class="stat-item"><h3>4</h3><p>Support Categories</p></div>
+    <div class="stat-item"><h3>AI</h3><p>Powered Insights</p></div>
+    <div class="stat-item"><h3>24/7</h3><p>Ticket Tracking</p></div>
+    <div class="stat-item"><h3>100%</h3><p>Campus Coverage</p></div>
+  </div>
+</div>
+
+<!-- Features -->
+<section class="section">
+  <div style="max-width:1100px;margin:0 auto;">
+    <h2 class="section-title">Everything Your Campus <span>Needs</span></h2>
+    <p class="section-sub">One platform connecting students, staff, and administrators across all departments</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(79,70,229,.15);color:#818cf8;">
+          <i class="bi bi-robot"></i>
+        </div>
+        <h4>AI-Powered Triage</h4>
+        <p>Automatically categorize and route incoming tickets to the right department using AI analysis and smart suggestions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(14,165,233,.15);color:#38bdf8;">
+          <i class="bi bi-chat-dots-fill"></i>
+        </div>
+        <h4>AI Chatbot Support</h4>
+        <p>Students get instant help via the built-in AI chatbot — available 24/7 to answer FAQs and draft tickets automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,.15);color:#34d399;">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <h4>Live Analytics</h4>
+        <p>Admins get real-time dashboards with category breakdowns, priority heatmaps, and AI-generated insights.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,.15);color:#fbbf24;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <h4>Staff Management</h4>
+        <p>Admins can create staff accounts across 4 departments, set passwords, and assign tickets with one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(239,68,68,.15);color:#f87171;">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <h4>Role-Based Access</h4>
+        <p>Separate portals for students, staff, and admins ensure each user sees only what they need — securely.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(139,92,246,.15);color:#a78bfa;">
+          <i class="bi bi-bell-fill"></i>
+        </div>
+        <h4>Real-Time Updates</h4>
+        <p>Students receive status updates as staff respond. Internal comments stay private between staff and admin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section hiw-section">
+  <div style="max-width:1000px;margin:0 auto;">
+    <h2 class="section-title">How It <span>Works</span></h2>
+    <p class="section-sub">Simple, fast, and effective — from issue to resolution in minutes</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h5>Student Registers</h5>
+        <p>Verified students register with their college ID and create an account instantly.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h5>Submit a Ticket</h5>
+        <p>Describe the issue — AI suggests the category, priority, and likely resolution steps.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h5>Auto-Assignment</h5>
+        <p>Tickets are automatically routed to the correct department staff based on category.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h5>Resolved &amp; Closed</h5>
+        <p>Staff respond and update status. Students are notified and can reply in real time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Support Categories -->
+<section class="section">
+  <div style="max-width:900px;margin:0 auto;text-align:center;">
+    <h2 class="section-title">4 Support <span>Departments</span></h2>
+    <p class="section-sub">Every campus concern is covered by a dedicated team</p>
+    <div class="dept-grid">
+      <div class="dept-card">
+        <i class="bi bi-laptop-fill" style="font-size:2rem;color:#818cf8;"></i>
+        <div class="dept-label">Technical</div>
+        <div class="dept-sub">IT, WiFi, Lab issues</div>
+      </div>
+      <div class="dept-card">
+        <i class="bi bi-house-fill" style="font-size:2rem;color:#38bdf8;"></i>
+        <div class="dept-label">Hostel</div>
+        <div class="dept-sub">Rooms, facilities, complaints</div>
+      </div>
+      <div class="dept-card">
+        <i class="bi bi-book-fill" style="font-size:2rem;color:#34d399;"></i>
+        <div class="dept-label">Academic</div>
+        <div class="dept-sub">Grades, courses, exams</div>
+      </div>
+      <div class="dept-card">
+        <i class="bi bi-journals" style="font-size:2rem;color:#fbbf24;"></i>
+        <div class="dept-label">Library</div>
+        <div class="dept-sub">Books, resources, access</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Get Started?</h2>
+  <p>Join your college support system today. Register with your student ID to begin.</p>
+  <a href="{{ url_for('auth.register') }}" class="btn-glow">
+    <i class="bi bi-person-plus-fill"></i> Create Student Account
+  </a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="brand"><i class="bi bi-cpu-fill"></i> HelpDesk AI</div>
+  <div>Student Support System — College Campus Platform</div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;">
+    <a href="{{ url_for('auth.login', role='student') }}">Student Login</a>
+    <a href="{{ url_for('auth.login', role='staff') }}">Staff Login</a>
+    <a href="{{ url_for('auth.login', role='admin') }}">Admin Login</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ── Theme Toggle Logic ──
+  const html = document.documentElement;
+  const btn  = document.getElementById('themeToggle');
+
+  // Load saved preference (default = dark)
+  const saved = localStorage.getItem('theme') || 'dark';
+  html.setAttribute('data-theme', saved);
+  btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+  btn.addEventListener('click', () => {
+    const current = html.getAttribute('data-theme');
+    const next    = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', next);
+  });
+</script>
+</body>
+</html>

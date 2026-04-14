@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Student Support{% endblock %} — HelpDesk AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:#4f46e5; --primary-light:#818cf8; --secondary:#0ea5e9;
+      --accent:#f59e0b; --danger-c:#ef4444; --success-c:#10b981; --radius:12px;
+    }
+    [data-theme="dark"] {
+      --bg:#0f172a; --bg-card:#1e293b; --text:#e2e8f0; --text-muted:#94a3b8;
+      --border:#334155; --form-bg:rgba(255,255,255,.05); --form-focus-bg:rgba(255,255,255,.07);
+      --table-hover:rgba(255,255,255,.03); --table-head-bg:rgba(255,255,255,.03);
+      --chat-bg:rgba(0,0,0,.2); --comment-bg:rgba(255,255,255,.03);
+      --insight-bg:rgba(255,255,255,.03); --btn-close-filter:invert(1);
+    }
+    [data-theme="light"] {
+      --bg:#f1f5f9; --bg-card:#ffffff; --text:#0f172a; --text-muted:#475569;
+      --border:#cbd5e1; --form-bg:#f8fafc; --form-focus-bg:#ffffff;
+      --table-hover:rgba(0,0,0,.02); --table-head-bg:#f8fafc;
+      --chat-bg:#e9eff8; --comment-bg:#f8fafc; --insight-bg:#f8fafc;
+      --btn-close-filter:none;
+    }
+    *{box-sizing:border-box;}
+    body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;}
+    .sidebar{width:260px;min-height:100vh;background:var(--bg);border-right:1px solid var(--border);
+      position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:100;transition:background .3s,transform .3s;}
+    .sidebar-brand{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+    .sidebar-brand .logo{font-size:1.3rem;font-weight:700;
+      background:linear-gradient(135deg,var(--primary-light),var(--secondary));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      display:flex;align-items:center;gap:10px;}
+    .sidebar-brand small{color:var(--text-muted);font-size:.72rem;display:block;margin-top:2px;}
+    .sidebar-nav{padding:16px 12px;flex:1;overflow-y:auto;}
+    .nav-section-title{font-size:.65rem;font-weight:600;letter-spacing:.12em;color:var(--text-muted);
+      text-transform:uppercase;padding:8px 8px 4px;}
+    .sidebar-nav .nav-link{color:var(--text-muted);border-radius:8px;padding:10px 12px;
+      margin-bottom:2px;display:flex;align-items:center;gap:10px;font-size:.9rem;
+      font-weight:500;transition:all .2s;text-decoration:none;}
+    .sidebar-nav .nav-link:hover,.sidebar-nav .nav-link.active{
+      background:rgba(79,70,229,.15);color:var(--primary-light);}
+    .sidebar-nav .nav-link i{font-size:1.1rem;width:20px;text-align:center;}
+    .sidebar-footer{padding:16px;border-top:1px solid var(--border);}
+    .user-badge{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
+      padding:10px 14px;display:flex;align-items:center;gap:10px;}
+    .user-avatar{width:36px;height:36px;border-radius:50%;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;}
+    .main-content{margin-left:260px;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .3s;}
+    .topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:14px 28px;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+      position:sticky;top:0;z-index:50;}
+    .page-title{font-size:1.15rem;font-weight:600;color:var(--text);}
+    /* Mobile hamburger */
+    .sidebar-toggle{display:none;background:none;border:none;color:var(--text-muted);font-size:1.4rem;cursor:pointer;padding:4px 8px;}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
+    /* Theme toggle in topbar */
+    .topbar-theme-btn{width:36px;height:36px;border-radius:50%;background:var(--bg);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:all .2s;flex-shrink:0;}
+    .topbar-theme-btn:hover{transform:rotate(20deg) scale(1.1);border-color:var(--primary-light);}
+    .content-area{padding:28px;flex:1;}
+    .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);}
+    .card-header{background:transparent;border-bottom:1px solid var(--border);padding:16px 20px;font-weight:600;color:var(--text);}
+    .stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px;position:relative;overflow:hidden;}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+    .stat-card.blue::before{background:var(--primary);}
+    .stat-card.cyan::before{background:var(--secondary);}
+    .stat-card.yellow::before{background:var(--accent);}
+    .stat-card.green::before{background:var(--success-c);}
+    .stat-card.red::before{background:var(--danger-c);}
+    .stat-value{font-size:2rem;font-weight:700;line-height:1;color:var(--text);}
+    .stat-label{color:var(--text-muted);font-size:.82rem;margin-top:4px;}
+    .stat-icon{font-size:2rem;opacity:.12;position:absolute;right:16px;top:16px;color:var(--text);}
+    /* Priority & Status badges */
+    .priority-High{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3);}
+    .priority-Normal{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);}
+    .priority-Low{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);}
+    .status-Open{background:rgba(79,70,229,.15);color:#818cf8;border:1px solid rgba(79,70,229,.3);}
+    .status-In-Progress{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);}
+    .status-Resolved{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);}
+    .status-Closed{background:rgba(100,116,139,.15);color:#94a3b8;border:1px solid rgba(100,116,139,.3);}
+    .ticket-badge{font-size:.72rem;padding:3px 10px;border-radius:20px;font-weight:600;display:inline-block;}
+    /* Table */
+    .table{color:var(--text);}
+    .table thead th{background:var(--table-head-bg);border-color:var(--border);color:var(--text-muted);
+      font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:12px 16px;}
+    .table tbody td{border-color:var(--border);padding:14px 16px;vertical-align:middle;color:var(--text);}
+    .table-hover tbody tr:hover{background:var(--table-hover);}
+    /* Forms */
+    .form-control,.form-select{background:var(--form-bg);border:1px solid var(--border);
+      color:var(--text);border-radius:8px;}
+    .form-control:focus,.form-select:focus{background:var(--form-focus-bg);
+      border-color:var(--primary);color:var(--text);box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+    .form-control::placeholder{color:var(--text-muted);}
+    .form-label{font-size:.85rem;font-weight:500;color:var(--text-muted);margin-bottom:6px;}
+    textarea.form-control{resize:vertical;}
+    /* Select options */
+    .form-select option{background:var(--bg-card);color:var(--text);}
+    /* Buttons */
+    .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+    .btn-primary:hover{background:#4338ca;border-color:#4338ca;color:#fff;}
+    .btn-outline-primary{color:var(--primary-light);border-color:var(--primary);}
+    .btn-outline-primary:hover{background:var(--primary);color:#fff;}
+    .btn-outline-danger{color:#f87171;border-color:#ef4444;}
+    .btn-outline-danger:hover{background:#ef4444;color:#fff;}
+    .btn-outline-secondary{color:var(--text-muted);border-color:var(--border);}
+    .btn-outline-secondary:hover{background:var(--border);color:var(--text);}
+    /* Alerts */
+    .alert{border-radius:var(--radius);border:none;}
+    .alert-success{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2);}
+    .alert-danger{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2);}
+    .alert-warning{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);}
+    .alert-info{background:rgba(14,165,233,.1);color:#38bdf8;border:1px solid rgba(14,165,233,.2);}
+    /* AI panel */
+    .ai-panel{background:linear-gradient(135deg,rgba(79,70,229,.1),rgba(14,165,233,.1));
+      border:1px solid rgba(79,70,229,.3);border-radius:var(--radius);padding:16px;}
+    .ai-panel .ai-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--primary-light);display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+    .ticket-number{font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+    .comment-item{background:var(--comment-bg);border:1px solid var(--border);
+      border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+    .comment-item.internal{border-left:3px solid var(--accent);}
+    .insight-item{padding:10px 14px;background:var(--insight-bg);border-radius:8px;
+      margin-bottom:8px;border-left:3px solid var(--primary);font-size:.88rem;color:var(--text);}
+    /* Chat */
+    .chat-window{height:420px;overflow-y:auto;background:var(--chat-bg);
+      border:1px solid var(--border);border-radius:var(--radius);
+      padding:16px;display:flex;flex-direction:column;gap:12px;}
+    .chat-bubble{max-width:75%;padding:12px 16px;border-radius:14px;font-size:.88rem;line-height:1.5;}
+    .chat-bubble.user{background:var(--primary);color:#fff;margin-left:auto;border-bottom-right-radius:4px;}
+    .chat-bubble.ai{background:var(--bg-card);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text);}
+    .chat-input-row{display:flex;gap:8px;margin-top:12px;}
+    .chat-input-row .form-control{flex:1;}
+    ::-webkit-scrollbar{width:6px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+    .btn-close{filter:var(--btn-close-filter);}
+    /* Modal */
+    .modal-content{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;}
+    .modal-header{border-color:var(--border);}
+    .modal-footer{border-color:var(--border);}
+    .modal-title{color:var(--text);}
+    /* Responsive */
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-260px);}
+      .sidebar.open{transform:translateX(0);}
+      .sidebar-overlay.show{display:block;}
+      .main-content{margin-left:0;}
+      .sidebar-toggle{display:block;}
+      .content-area{padding:16px;}
+      .topbar{padding:12px 16px;}
+      .chat-window{height:320px;}
+    }
+    @media(max-width:480px){
+      .topbar .d-flex{flex-wrap:wrap;}
+      .content-area{padding:12px;}
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if session.user_id %}
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo"><i class="bi bi-cpu-fill" style="-webkit-text-fill-color:#818cf8"></i> HelpDesk AI</div>
+    <small>Student Support System</small>
+  </div>
+  <nav class="sidebar-nav">
+    {% if session.role == 'student' %}
+    <div class="nav-section-title">Student</div>
+    <a href="{{ url_for('student.dashboard') }}" class="nav-link {% if request.endpoint=='student.dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-fill"></i> Dashboard
+    </a>
+    <a href="{{ url_for('student.new_ticket') }}" class="nav-link {% if request.endpoint=='student.new_ticket' %}active{% endif %}">
+      <i class="bi bi-plus-circle-fill"></i> New Ticket
+    </a>
+    <a href="{{ url_for('student.chatbot') }}" class="nav-link {% if request.endpoint=='student.chatbot' %}active{% endif %}">
+      <i class="bi bi-chat-dots-fill"></i> AI Chatbot
+    </a>
+    {% elif session.role == 'staff' %}
+    <div class="nav-section-title">Staff</div>
+    <a href="{{ url_for('staff.dashboard') }}" class="nav-link {% if request.endpoint=='staff.dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-fill"></i> My Tickets
+    </a>
+    {% elif session.role == 'admin' %}
+    <div class="nav-section-title">Admin</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.endpoint=='admin.dashboard' %}active{% endif %}">
+      <i class="bi bi-graph-up"></i> Dashboard
+    </a>
+    <a href="{{ url_for('admin.tickets') }}" class="nav-link {% if request.endpoint=='admin.tickets' or request.endpoint=='admin.view_ticket' %}active{% endif %}">
+      <i class="bi bi-ticket-fill"></i> All Tickets
+    </a>
+    <a href="{{ url_for('admin.students') }}" class="nav-link {% if request.endpoint=='admin.students' %}active{% endif %}">
+      <i class="bi bi-people-fill"></i> Student Registry
+    </a>
+    <a href="{{ url_for('admin.staff') }}" class="nav-link {% if request.endpoint=='admin.staff' %}active{% endif %}">
+      <i class="bi bi-person-badge-fill"></i> Staff Management
+    </a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">{{ session.user_name[0]|upper }}</div>
+      <div class="flex-fill overflow-hidden">
+        <div style="font-size:.85rem;font-weight:600;color:var(--text);" class="text-truncate">{{ session.user_name }}</div>
+        <small>
+          <span class="ticket-badge
+            {% if session.role=='admin' %}priority-High
+            {% elif session.role=='staff' %}priority-Normal
+            {% else %}status-Open{% endif %}" style="font-size:.6rem;">
+            {{ session.role }}
+          </span>
+        </small>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" style="color:var(--text-muted);" title="Logout">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="main-content">
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-2">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="topbar-theme-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle Dark/Light Mode">☀️</button>
+      {% if session.role == 'student' %}
+      <a href="{{ url_for('student.new_ticket') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> New Ticket
+      </a>
+      {% elif session.role == 'admin' %}
+      <a href="{{ url_for('admin.staff') }}" class="btn btn-sm" style="background:rgba(79,70,229,.15);color:#818cf8;border:1px solid rgba(79,70,229,.3);">
+        <i class="bi bi-person-badge-fill me-1"></i> Manage Staff
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="content-area">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="mb-3">
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+<div class="d-flex align-items-center justify-content-center min-vh-100">
+  {% block auth_content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  // ── Theme logic (shared with landing page) ──
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('theme') || 'dark';
+  html.setAttribute('data-theme', saved);
+  if (themeBtn) themeBtn.textContent = saved === 'dark' ? '☀️' : '🌙';
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    const cur = html.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', next);
+  });
+
+  // ── Mobile sidebar toggle ──
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = document.getElementById('sidebarToggle');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (toggle && sidebar && overlay) {
+    toggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

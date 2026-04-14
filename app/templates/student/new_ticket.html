@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}New Ticket{% endblock %}
+{% block page_title %}Create New Ticket{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Form -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-plus-circle me-2"></i>Submit a Support Ticket
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" id="ticketForm">
+          <!-- Hidden AI fields -->
+          <input type="hidden" name="ai_suggestion" id="hiddenSuggestion">
+
+          <div class="mb-3">
+            <label class="form-label">Issue Title</label>
+            <input type="text" name="title" id="titleField" class="form-control"
+                   placeholder="Brief title of your issue" required maxlength="200">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" id="descField" class="form-control"
+                      rows="5" placeholder="Describe your issue in detail..." required></textarea>
+            <div class="mt-2">
+              <button type="button" class="btn btn-sm btn-outline-primary" id="analyzeBtn">
+                <i class="bi bi-magic me-1"></i> AI Auto-Fill
+              </button>
+              <span id="analyzeStatus" class="ms-2" style="font-size:0.8rem; color:#94a3b8;"></span>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Category</label>
+              <select name="category" id="categoryField" class="form-select">
+                <option value="Technical">Technical</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Academic">Academic</option>
+                <option value="Library">Library</option>
+                <option value="Transport">Transport</option>
+                <option value="General" selected>General</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="priority" id="priorityField" class="form-select">
+                <option value="Low">Low</option>
+                <option value="Normal" selected>Normal</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- AI Suggestion box (shown after analysis) -->
+          <div class="ai-panel mb-4" id="aiPanel" style="display:none;">
+            <div class="ai-label"><i class="bi bi-stars"></i> AI Smart Suggestion</div>
+            <p id="suggestionText" style="font-size:0.88rem; margin:0; color:#e2e8f0;"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-send me-2"></i>Submit Ticket
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips sidebar -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-lightbulb me-2"></i>Tips</div>
+      <div class="card-body p-3">
+        <ul style="color:#94a3b8; font-size:0.85rem; padding-left:1.2rem; margin:0;">
+          <li class="mb-2">Use the <strong style="color:#818cf8">AI Auto-Fill</strong> button to auto-detect category & priority.</li>
+          <li class="mb-2">Be specific — mention locations, times, device names.</li>
+          <li>Attach a screenshot if possible (add link in description).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-chat-dots me-2"></i>Try AI Chatbot</div>
+      <div class="card-body p-3" style="font-size:0.85rem; color:#94a3b8;">
+        Use our AI chatbot to describe your issue conversationally and let AI build the ticket for you.
+        <a href="{{ url_for('student.chatbot') }}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+          Open AI Chatbot
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('analyzeBtn').addEventListener('click', async () => {
+  const desc = document.getElementById('descField').value.trim();
+  if (!desc) { alert('Please enter a description first.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  const status = document.getElementById('analyzeStatus');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Analyzing...';
+  status.textContent = '';
+
+  try {
+    const res = await fetch('/api/ai/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({description: desc})
+    });
+    const data = await res.json();
+
+    if (data.category) {
+      // Auto-fill category
+      const catEl = document.getElementById('categoryField');
+      for (let opt of catEl.options) {
+        if (opt.value === data.category) { opt.selected = true; break; }
+      }
+      // Auto-fill priority
+      const priEl = document.getElementById('priorityField');
+      for (let opt of priEl.options) {
+        if (opt.value === data.priority) { opt.selected = true; break; }
+      }
+      // Show suggestion
+      if (data.suggestion) {
+        document.getElementById('suggestionText').textContent = data.suggestion;
+        document.getElementById('hiddenSuggestion').value = data.suggestion;
+        document.getElementById('aiPanel').style.display = 'block';
+      }
+      status.innerHTML = '<span style="color:#34d399"><i class="bi bi-check-circle me-1"></i>AI filled category & priority!</span>';
+    }
+  } catch(e) {
+    status.innerHTML = '<span style="color:#f87171">Analysis failed. Please select manually.</span>';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-magic me-1"></i> AI Auto-Fill';
+});
+</script>
+{% endblock %}
